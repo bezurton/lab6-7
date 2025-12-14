@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input id="input" placeholder="Задача">
+    <button onclick="addTask()">Добавить</button>
+    <div>
+        <button onclick="currentFilter='all'; showTasks()">Все</button>
+        <button onclick="currentFilter='active'; showTasks()">Активные</button>
+        <button onclick="currentFilter='completed'; showTasks()">Завершенные</button>
+    </div>
+    <ul id="list"></ul>
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        let currentFilter = 'all';
+        const list = document.getElementById('list');
+        const input = document.getElementById('input');
+
+        function addTask() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            tasks.push({
+                id: Date.now(),
+                text: text,
+                completed: false
+            });
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            input.value = '';
+            showTasks();
+        }
+
+        function changeTask(id) {
+            for (const task of tasks) {
+                if (task.id === id) {
+                    task.completed = !task.completed;
+                    break;
+                }
+            }
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            showTasks();
+        }
+
+        function removeTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            showTasks();
+        }
+
+        function showTasks() {
+            list.innerHTML = '';
+
+            let filtered = tasks;
+            if (currentFilter === 'active') filtered = tasks.filter(t => !t.completed);
+            if (currentFilter === 'completed') filtered = tasks.filter(t => t.completed);
+
+            for (const task of filtered) {
+                const li = document.createElement('li');
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.onchange = () => changeTask(task.id);
+
+                const span = document.createElement('span');
+                span.textContent = task.text;
+                if (task.completed) span.style.textDecoration = 'line-through';
+                span.onclick = () => changeTask(task.id);
+                span.style.margin = '0 10px';
+
+                const btn = document.createElement('button');
+                btn.textContent = 'x';
+                btn.onclick = () => removeTask(task.id);
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(btn);
+                list.appendChild(li);
+            }
+        }
+        showTasks();
+    </script>
+</body>
+</html>

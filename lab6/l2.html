@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <button onclick="add('Товар 1')">Товар 1</button>
+    <button onclick="add('Товар 2')">Товар 2</button>
+    <button onclick="add('Товар 3')">Товар 3</button>
+    <button onclick="add('Товар 4')">Товар 4</button>
+    <button onclick="add('Товар 5')">Товар 5</button>
+
+    <h2>Вы недавно смотрели</h2>
+    <ul id="list"></ul>
+    <button onclick="clearAll()">Очистить</button>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('items') || '[]');
+        const list = document.getElementById('list');
+        show();
+
+        function add(item) {
+            let newItems = [];
+            for (let i = 0; i < items.length; i++) {
+                if (items[i] !== item) newItems.push(items[i]);
+            }
+            newItems.push(item);
+            items = newItems;
+            localStorage.setItem('items', JSON.stringify(items));
+            show();
+        }
+
+        function show() {
+            let html = '';
+            let count = 0;
+            for (let i = items.length - 1; i >= 0; i--) {
+                if (count >= 3) break;
+                html += '<li>' + items[i] + '</li>';
+                count++;
+            }
+            list.innerHTML = html;
+        }
+
+        function clearAll() {
+            items = [];
+            localStorage.removeItem('items');
+            show();
+        }
+    </script>
+</body>
+
+</html>

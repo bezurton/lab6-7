@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        div {
+            margin: 10px;
+        }
+        #sub {
+            margin: 0px 10px;
+        }
+    </style>
+</head>
+<body>
+    <form action="" id="myForm">
+        <div class="form-group">
+            <label for="backColor">Цвет фона:</label>
+            <select name="backColor" id="backColor">
+                <option value="#ffffff">Белый</option>
+                <option value="#f0f0f0">Светло-серый</option>
+                <option value="#f5f5dc">Бежевый</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Размер шрифта:</label>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="fontSize" value="14px">14px
+                </label>
+                <label>
+                    <input type="radio" name="fontSize" value="16px">16px
+                </label>
+                <label>
+                    <input type="radio" name="fontSize" value="18px">18px
+                </label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="userName">Приветствие:</label>
+            <input type="text" name="userName" id="userName" placeholder="Введите ваше имя">
+        </div>
+        <button type="submit" id="sub">Применить и сохранить</button>
+        <h2 id="greeting">Hello</h2>
+    </form>
+    <script>
+        const form = document.getElementById('myForm');
+        const greeting = document.getElementById('greeting');
+        const colorSelect = form.elements.backColor;
+        const nameInput = form.elements.userName;
+
+        const storedColor = localStorage.getItem('backColor');
+        if (storedColor) {
+            colorSelect.value = storedColor;
+            document.body.style.backgroundColor = storedColor;
+        }
+
+        const storedFontSize = localStorage.getItem('fontSize');
+        if (storedFontSize) {
+            document.querySelector(`input[value="${storedFontSize}"]`).checked = true;
+            document.body.style.fontSize = storedFontSize;
+        }
+
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+            nameInput.value = storedName;
+            greeting.textContent = `Welcome back, ${storedName}!`;
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const selectedRadio = document.querySelector('input[name="fontSize"]:checked');
+            const selectedFontSize = selectedRadio ? selectedRadio.value : null;
+
+            localStorage.setItem('backColor', colorSelect.value);
+            if (selectedFontSize) {
+                localStorage.setItem('fontSize', selectedFontSize);
+            }
+
+            if (nameInput.value.trim()) {
+                localStorage.setItem('userName', nameInput.value);
+                greeting.textContent = `Name ${nameInput.value} is saved! Please refresh.`;
+            } else {
+                localStorage.removeItem('userName');
+                greeting.textContent = 'Settings saved!';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    #promo {
+        display: none; 
+        position: fixed; 
+        top: 50%; 
+        left: 50%; 
+        background: white; 
+        padding: 20px; 
+        border: 2px solid #ccc;
+    }
+</style>
+<body>
+    <h1>Мой сайт</h1>
+ 
+    <div id="promo">
+        <h2>Скидка 10% для новых клиентов!</h2>
+        <button onclick="closePromo()">Закрыть</button>
+    </div>
+
+    <script>
+        const promo = document.getElementById('promo');
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+        
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            const expires = date.toUTCString();
+            document.cookie = name + "=" + value + "; expires=" + expires + ";path=/";
+        }
+        
+        if(getCookie('promoShown') === null) {
+            promo.style.display = 'block';
+        }
+        
+        function closePromo() {
+            setCookie('promoShown', 'true', 30);
+            promo.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
